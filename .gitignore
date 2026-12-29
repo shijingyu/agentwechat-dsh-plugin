@@ -1,0 +1,17 @@
+.DS_Store
+node_modules/
+coverage/
+*.tgz
+*.log
+.env*
+*.token
+*.key
+*.pem
+config.json
+*.local.*
+status.json
+*.sqlite*
+*.db
+receipts/
+.idea/
+.vscode/

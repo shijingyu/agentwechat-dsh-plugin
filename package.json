@@ -1,0 +1,21 @@
+{
+  "name": "agentwechat-dsh-plugin",
+  "version": "0.1.0",
+  "description": "Relay verified AgentWechat private chats to separate DeepSeek Harness sessions.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "exports": {
+    ".": "./src/index.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": ["src/*.js", "scripts/*.mjs", "cordis.patch.yml", "locale/*.json", "icon.svg", "README.md", "LICENSE"],
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "test": "node --test"
+  },
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
+}

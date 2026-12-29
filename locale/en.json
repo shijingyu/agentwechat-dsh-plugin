@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "AgentWechat relay",
+    "description": "Chat with DSH in WeChat and receive text, images and choices. Run npm run setup in the plugin directory. No messages are accepted until you bind one or more trusted contacts to separate sessions. Each contact uses the tools and model quota of their session."
+  }
+}
