@@ -28,13 +28,23 @@
 
 ## 功能演示
 
-**微信原图回传** · 图片和文字分开发送，在微信里点开图片就能查看，无需打开电脑上的文件链接。
+### 通过私聊向微信群发消息
+
+管理员在私聊中指定群名和消息内容。DSH 调用 AgentWechat 发送消息，再把目标群和发送结果回复到原私聊。群成员不能通过群消息控制 DSH。
 
 <p align="center">
-  <a href="docs/images/wechat-image-reply.jpg"><img src="docs/images/wechat-image-reply.jpg" width="320" alt="微信私聊中收到 AI 主题图片和单独的文字回复"></a>
+  <a href="docs/images/wechat-group-message.jpg"><img src="docs/images/wechat-group-message.jpg" width="660" alt="管理员要求在测试群发送“我是agent”，随后在私聊中收到发送回执"></a>
 </p>
 
-这是开发期间的实际对话，已隐藏姓名和头像。截图中的热更新提示和测试数量仅对应当时的版本。
+### 在微信里查看原图、确认发布朋友圈
+
+图片和文字分开发送，点开微信图片即可查看原图。管理员确认图文后，DSH 调用 AgentWechat 发布朋友圈，并在原私聊中回复发布结果。
+
+| 微信原图回传 | 朋友圈发布回执 |
+| :---: | :---: |
+| <a href="docs/images/wechat-image-reply.jpg"><img src="docs/images/wechat-image-reply.jpg" width="320" alt="微信私聊中收到 AI 主题图片和单独的文字回复"></a> | <a href="docs/images/wechat-moments-reply.jpg"><img src="docs/images/wechat-moments-reply.jpg" width="320" alt="管理员确认发布后，在微信私聊中收到朋友圈图文发布结果"></a> |
+
+以上截图来自开发期间的实际对话，已隐藏姓名和头像。点击截图可查看大图。热更新提示和测试数量仅对应当时的版本。
 
 ## 安装与首次使用
 
