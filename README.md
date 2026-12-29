@@ -26,6 +26,16 @@
 | ✅ 语音消息 | 微信语音交给 DSH「语音输入」识别，识别结果进入会话。 |
 | ✅ DSH 选项消息 | 普通选择题转成带编号和说明的文字，回复编号后继续原任务。 |
 
+## 功能演示
+
+**微信原图回传** · 图片和文字分开发送，在微信里点开图片就能查看，无需打开电脑上的文件链接。
+
+<p align="center">
+  <a href="docs/images/wechat-image-reply.jpg"><img src="docs/images/wechat-image-reply.jpg" width="320" alt="微信私聊中收到 AI 主题图片和单独的文字回复"></a>
+</p>
+
+这是开发期间的实际对话，已隐藏姓名和头像。截图中的热更新提示和测试数量仅对应当时的版本。
+
 ## 安装与首次使用
 
 以下步骤以 macOS 为例。接口参考 DSH `0.4.0-rc.1`、AgentWechat CLI `4.18.0`。这是第三方插件，不是微信、AgentWechat 或 DeepSeek 官方产品。
