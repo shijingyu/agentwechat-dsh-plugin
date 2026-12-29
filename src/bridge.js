@@ -6,13 +6,15 @@ import { authorized, verifiedMessage, promptId, Replies } from './relay.js'
 import { sendReply } from './outbound.js'
 import { voiceInput, VoiceError } from './voice.js'
 import { QuestionRelay } from './questions.js'
+import { downloadImage } from './image.js'
 
 // Staging names are generated locally. Never interpret a body or filename as a command.
 async function attachment(ctx, sessionId, wx, msg, signal) {
   const dir = await mkdtemp(join(tmpdir(), 'agentwechat-in-'))
-  const path = join(dir, 'attachment')
   try {
-    await wx.run('messages', 'media', msg.threadId, msg.id, '--output', path, '--wait', '30')
+    const image = msg.type === 3
+    const path = image ? await downloadImage(wx, msg, dir, signal) : join(dir, 'attachment')
+    if (!image) await wx.run('messages', 'media', msg.threadId, msg.id, '--output', path, '--wait', '30')
     signal.throwIfAborted()
     const info = await lstat(path)
     if (!info.isFile() || info.nlink !== 1 || !info.size || info.size > 32 * 1024 * 1024) throw Error('attachment-size')
@@ -82,6 +84,8 @@ export function bridge(ctx, { sessionId, accountId, peerId }, wx, signal, report
     } else if (msg.type === 3 || (msg.type === 49 && Number(msg.appMessageType) === 6)) {
       try { content = await attachment(ctx, sessionId, wx, msg, signal) }
       catch {
+        signal.throwIfAborted()
+        if (msg.type === 3) return reply(threadId, '未能取得可用的原图或标准图，未转交 DSH。请勾选“原图”重发，或以文件发送（最大 32 MiB）。', [id, 'image-error'])
         return reply(threadId, '附件读取失败或超过 32 MiB，请换小文件或在 DSH 中上传。', [id, 'media'])
       }
     } else {

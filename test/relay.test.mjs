@@ -219,11 +219,53 @@ test('mixed turns, tool calls and interrupted turns never forward private text',
   }
 })
 
+async function incomingImage(variants) {
+  const prompts = [], sent = [], attempts = [], paths = []
+  const wx = { async run(...args) {
+    if (args[1] === 'get') return { ...msg, type: 3 }
+    if (args[1] === 'send') { sent.push(args[3]); return { state: 'accepted' } }
+    assert.equal(args[1], 'media')
+    const variant = args[args.indexOf('--quality') + 1]
+    const path = args[args.indexOf('--output') + 1]
+    attempts.push(variant); paths.push(path)
+    const actual = variants[attempts.length - 1]
+    await writeFile(path, Buffer.concat([Buffer.from('ffd8ff', 'hex'), Buffer.from(String(actual))]), { flag: 'wx' })
+    if (actual instanceof Error) throw actual
+    return { accountId, messageId: msg.id, state: 'available', kind: 'image', variant, actualVariant: actual }
+  } }
+  const sessionController = { async prompt(p) { prompts.push(p); return { accepted: true } } }
+  await bridge({ sessionController }, config, wx, signal, () => {}).incoming(event)
+  assert(paths.every(p => !existsSync(p)))
+  const images = prompts.map(p => Buffer.from(p.content[0].data, 'base64').subarray(3).toString())
+  return { attempts, images, sent }
+}
+
+test('inbound images request original explicitly and pass its bytes unchanged', async () => {
+  assert.deepEqual(await incomingImage(['original']), { attempts: ['original'], images: ['original'], sent: [] })
+})
+
+test('missing originals fall back to standard with a separate staging file, never best', async () => {
+  const unavailable = Object.assign(Error('not available'), { stderr: '{"error":{"code":"media_variant_unavailable"}}\n' })
+  for (const first of [unavailable, 'thumbnail']) {
+    assert.deepEqual(await incomingImage([first, 'standard']), {
+      attempts: ['original', 'standard'], images: ['standard'], sent: [] })
+  }
+})
+
+test('reject thumbnail-only, unknown quality and transport failures, without submitting a prompt', async () => {
+  for (const variants of [['thumbnail', 'thumbnail'], [undefined], [Error('private')]]) {
+    const result = await incomingImage(variants)
+    assert.equal(result.attempts.length, variants.length); assert.equal(result.images.length, 0)
+    assert.equal(result.sent.length, 1); assert.match(result.sent[0], /原图/); assert(!result.sent[0].includes('private'))
+  }
+})
+
 test('media uses a DSH receipt, not message XML or a remote path', async () => {
   const prompts = []
   const wx = { async run(...args) {
     if (args[1] === 'get') return { ...msg, type: 49, appMessageType: 6, media: { filename: '../../demo.txt' } }
     assert.equal(args[1], 'media')
+    assert(!args.includes('--quality'))
     await writeFile(args[args.indexOf('--output') + 1], 'demo')
   } }
   const ctx = {
